@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../../components/PageShell/PageShell';
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { contactMethods, content, locations, preferredPeriods, services, steps } from './rendezvous.content';
-import { getPublicContacts } from '../../../lib/api';
+import { content, preferredPeriods, services, steps } from './rendezvous.content';
+import { getContactGroups, getDirectContact, getLocations, useSiteData } from '../../../lib/siteData';
 import './RendezVous.css';
 
 const HERO_IMAGE = '/service-banner.png';
@@ -134,20 +134,16 @@ export default function RendezVous() {
   const c = content[lang];
   const [form, setForm] = useState(initialForm);
   const [submitted, setSubmitted] = useState(false);
-  const [appointmentPhone, setAppointmentPhone] = useState(c.appointmentPhoneRaw);
-
-  useEffect(() => {
-    let active = true;
-    getPublicContacts()
-      .then(({ items, configured }) => {
-        if (!active || !configured) return;
-        const phone = items.find((item) => (item.placement || '').split(',').includes('appointments'));
-        if (phone?.value) setAppointmentPhone(phone.value.replace(/[^\d+]/g, ''));
-      })
-      .catch(() => {});
-
-    return () => { active = false; };
-  }, [c.appointmentPhoneRaw]);
+  const data = useSiteData();
+  // Appointment requests go to the "direct line" set in the admin (Paramètres).
+  const direct = getDirectContact(data, lang);
+  const appointmentPhone = direct?.tel || c.appointmentPhoneRaw;
+  const appointmentDisplay = direct?.display || c.appointmentPhone;
+  const contactMethods = getContactGroups(data, lang).map((group, index) => ({
+    ...group,
+    icon: group.isDirect ? 'clock' : index === 0 ? 'phone' : 'pin',
+  }));
+  const locations = getLocations(data, lang);
 
   const localizedServices = useMemo(
     () => services.map((service) => ({ ...service, label: service[lang] })),
@@ -208,7 +204,7 @@ export default function RendezVous() {
               <a className="btn btn-primary" href="#rendezvous-form">{c.heroButton}</a>
               <a className="rv-ghost-link" href={`tel:${appointmentPhone}`}>
                 <Icon name="phone" />
-                {appointmentPhone}
+                {appointmentDisplay}
               </a>
             </div>
           </div>
@@ -240,8 +236,8 @@ export default function RendezVous() {
               <span className="rv-method-icon">
                 <Icon name={method.icon} />
               </span>
-              <h3>{method[lang].title}</h3>
-              <p>{method[lang].body}</p>
+              <h3>{method.title}</h3>
+              <p>{method.subtitle}</p>
               <div className="rv-method-phones">
                 {method.phones.map((phone) => (
                   <a key={phone.tel} href={`tel:${phone.tel}`}>
@@ -385,7 +381,7 @@ export default function RendezVous() {
 
           <div className="rv-location-grid">
             {locations.map((location, index) => {
-              const localLocation = location[lang];
+              const localLocation = location;
 
               return (
                 <article className={`rv-location-card ${location.mapEmbedUrl ? '' : 'is-pending'}`} key={location.id} style={{ animationDelay: `${index * 90}ms` }}>

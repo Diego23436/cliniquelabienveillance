@@ -3,4 +3,7 @@ dist/
 .env
 .DS_Store
 *.log
-README.md
+create-admin.sql
+backup-*.sql
+.wrangler/
+wrangler.toml

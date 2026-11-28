@@ -1,6 +1,5 @@
-import { clinicLocations } from '../../../content/clinicContacts';
-
 // Local content for the "Notre Clinique" page only.
+// The two locations and the insurance logos now come from the admin (src/lib/siteData.jsx).
 
 export const content = {
   fr: {
@@ -22,15 +21,8 @@ export const content = {
     historyBody:
       'Implantée au cœur de Douala, notre clinique s’est développée autour d’un principe simple : la santé ne devrait jamais attendre. Consultations, pharmacie, laboratoire et orientation familiale sont réunis en un seul lieu pour simplifier le parcours de soins.',
     locationsTitle: 'Nos Deux Sites',
-    locations: clinicLocations.fr,
     insurancesTitle: 'Assurances acceptées',
     insurancesIntro: 'Nous travaillons avec des partenaires d’assurance reconnus pour faciliter votre prise en charge médicale.',
-    insurances: [
-      { name: 'Royal Onyx Assurance', logo: '/insurances/royal-onyx.png' },
-      { name: 'Activa Assurance', logo: '/insurances/activa-assurance.png' },
-      { name: 'Saham/Allianz Assurance', logo: '/insurances/saham-allianz.png' },
-      { name: 'Generalia Assurance', logo: '/insurances/generalia-assurance.png' },
-    ],
     teamTeaser: 'Envie de connaître l’équipe qui vous accueille ?',
     teamCta: 'Découvrir notre équipe',
     servicesCta: 'Voir nos services',
@@ -54,15 +46,8 @@ export const content = {
     historyBody:
       'Based in the heart of Douala, our clinic grew around one simple principle: health should never have to wait. Consultations, pharmacy, lab, and family guidance are brought together in one place to simplify the care journey.',
     locationsTitle: 'Our Two Locations',
-    locations: clinicLocations.en,
     insurancesTitle: 'Accepted Insurances',
     insurancesIntro: 'We work with recognized insurance partners to make your medical coverage more secure and reliable.',
-    insurances: [
-      { name: 'Royal Onyx Assurance', logo: '/insurances/royal-onyx.png' },
-      { name: 'Activa Assurance', logo: '/insurances/activa-assurance.png' },
-      { name: 'Saham/Allianz Assurance', logo: '/insurances/saham-allianz.png' },
-      { name: 'Generalia Assurance', logo: '/insurances/generalia-assurance.png' },
-    ],
     teamTeaser: 'Want to meet the team who will welcome you?',
     teamCta: 'Meet our team',
     servicesCta: 'View our services',

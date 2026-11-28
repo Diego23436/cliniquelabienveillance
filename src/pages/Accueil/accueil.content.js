@@ -1,8 +1,8 @@
 // Local content for the Accueil page only.
 // This file is owned by whoever maintains this page — editing it
 // will not conflict with any other page's files.
-
-import { contactGroups } from '../../content/clinicContacts';
+// The hero texts and the contact strip now come from the admin (see src/lib/siteData.jsx);
+// the hero texts below are only used if the admin values are empty.
 
 export const content = {
   fr: {
@@ -12,7 +12,6 @@ export const content = {
       "La Clinique La Bienveillance accueille les patients 24h/24 et 7j/7, avec des soins attentifs, une équipe qualifiée et deux sites à Douala pour rester proche de vous.",
     ctaBook: 'Prendre rendez-vous',
     ctaServices: 'Découvrir nos services',
-    strip: contactGroups.fr,
     introEyebrow: 'Bienvenue',
     introTitle: 'Des soins de proximité, pensés pour vous',
     introBody:
@@ -57,7 +56,6 @@ export const content = {
       'Clinique La Bienveillance welcomes patients 24/7, with attentive care, a qualified team, and two locations in Douala to stay close to you.',
     ctaBook: 'Book an appointment',
     ctaServices: 'Explore our services',
-    strip: contactGroups.en,
     introEyebrow: 'Welcome',
     introTitle: 'Community care, close to home',
     introBody:

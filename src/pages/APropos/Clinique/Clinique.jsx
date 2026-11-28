@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import PageShell from '../../../components/PageShell/PageShell';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { content } from './clinique.content';
+import { getLocations, useSiteData } from '../../../lib/siteData';
 import './Clinique.css';
 
 const HERO_IMAGE = '/team-hero.png';
@@ -10,6 +11,9 @@ const HERO_IMAGE = '/team-hero.png';
 export default function Clinique() {
   const { lang } = useLanguage();
   const c = content[lang];
+  const data = useSiteData();
+  const locations = getLocations(data, lang);
+  const insurances = (data.insurances || []).map((item) => ({ name: item.name, logo: item.logo_url }));
 
   return (
     <PageShell>
@@ -51,7 +55,7 @@ export default function Clinique() {
         <h2 className="section-title">{c.insurancesTitle}</h2>
         <p className="section-subtitle">{c.insurancesIntro}</p>
         <div className="insurance-grid">
-          {c.insurances.map((insurance) => (
+          {insurances.map((insurance) => (
             <article className="insurance-card" key={insurance.name}>
               {insurance.logo ? (
                 <img
@@ -85,8 +89,8 @@ export default function Clinique() {
       <section className="section container">
         <h2 className="section-title">{c.locationsTitle}</h2>
             <div className="locations-grid">
-          {c.locations.map((loc) => (
-            <div className="location-card" key={loc.name}>
+          {locations.map((loc) => (
+            <div className="location-card" key={loc.id}>
               <h3>{loc.name}</h3>
               <p className="location-line">
                 <strong>{loc.address}</strong>

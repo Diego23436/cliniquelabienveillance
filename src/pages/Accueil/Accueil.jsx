@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell/PageShell';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { content } from './accueil.content';
 import Announcements from '../../components/Announcements/Announcements';
-import { getPublicContacts } from '../../lib/api';
+import { getContactGroups, setting, useSiteData } from '../../lib/siteData';
 import './Accueil.css';
 
 const HERO_IMAGE = '/home-banner.png';
@@ -12,19 +12,9 @@ const HERO_IMAGE = '/home-banner.png';
 export default function Accueil() {
   const { lang } = useLanguage();
   const c = content[lang];
-  const [remotePhones, setRemotePhones] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    getPublicContacts()
-      .then(({ items, configured }) => {
-        if (!active || !configured) return;
-        setRemotePhones(items.filter((item) => (item.placement || '').split(',').includes('home_strip')));
-      })
-      .catch(() => {});
-
-    return () => { active = false; };
-  }, []);
+  const data = useSiteData();
+  // Each block shows its own site's numbers (before, every block showed the same list).
+  const strip = getContactGroups(data, lang);
 
   return (
     <PageShell>
@@ -36,9 +26,9 @@ export default function Accueil() {
       >
         <div className="hero-scrim" aria-hidden="true" />
         <div className="container hero-inner">
-          <span className="eyebrow">{c.heroEyebrow}</span>
-          <h1>{c.heroTitle}</h1>
-          <p className="hero-body">{c.heroBody}</p>
+          <span className="eyebrow">{setting(data, 'hero_eyebrow', lang) || c.heroEyebrow}</span>
+          <h1>{setting(data, 'hero_title', lang) || c.heroTitle}</h1>
+          <p className="hero-body">{setting(data, 'hero_body', lang) || c.heroBody}</p>
           <div className="hero-actions">
             <Link to="/contact/rendez-vous" className="btn btn-primary">
               {c.ctaBook}
@@ -52,14 +42,14 @@ export default function Accueil() {
 
       <div className="strip">
         <div className="container strip-inner">
-          {c.strip.map((item) => (
+          {strip.map((item) => (
             <div className="strip-item" key={item.id}>
               <span className="strip-label">{item.title}</span>
               <span className="strip-subtitle">{item.subtitle}</span>
               <div className="strip-phones">
-                {(remotePhones?.length ? remotePhones : item.phones).map((phone) => (
-                  <a key={phone.tel || phone.id} className="strip-phone" href={phone.href || `tel:${phone.tel}`}>
-                    {phone.display || phone.value}
+                {item.phones.map((phone) => (
+                  <a key={phone.tel} className="strip-phone" href={`tel:${phone.tel}`}>
+                    {phone.display}
                   </a>
                 ))}
               </div>

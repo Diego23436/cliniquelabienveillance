@@ -76,6 +76,19 @@
   background: rgba(255, 255, 255, 0.16);
 }
 
+.footer-col a.footer-social-link {
+  display: inline-flex;
+  margin-bottom: 0;
+}
+
+.footer-col p strong {
+  display: block;
+}
+
+.footer-col p a {
+  margin-bottom: 0;
+}
+
 .footer-social-icon {
   width: 22px;
   height: 22px;

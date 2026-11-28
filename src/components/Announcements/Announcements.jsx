@@ -1,46 +1,43 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { getPublicAnnouncements, getPublicEvents } from '../../lib/api';
-import { events as fallbackEvents } from './announcements.content';
+import { formatDate, pick, useSiteData } from '../../lib/siteData';
 import './Announcements.css';
 
 function localizeEvent(event, lang) {
-  const localizedLabel = event[lang]?.label ?? event.label;
-
   return {
-    ...event,
-    title: event[lang]?.title ?? event[`title_${lang}`] ?? event.title,
-    description: event[lang]?.description ?? event[`description_${lang}`] ?? event.description,
-    label: typeof localizedLabel === 'object'
-      ? localizedLabel[lang]
-      : localizedLabel ?? (lang === 'fr' ? 'Événement' : 'Event'),
-    date: event.date ?? event.event_date ?? '',
+    id: event.id,
+    image: event.image_url,
+    title: pick(event, 'title', lang),
+    description: pick(event, 'description', lang),
+    label: pick(event, 'label', lang) || (lang === 'fr' ? 'Actualité' : 'News'),
+    date: formatDate(event.event_date, lang),
+    link: event.link_url || '',
   };
+}
+
+function EventLink({ href, lang }) {
+  if (!href) return null;
+  const text = lang === 'fr' ? 'En savoir plus' : 'Learn more';
+  const inner = (
+    <>
+      {text}
+      <span aria-hidden="true">→</span>
+    </>
+  );
+  if (href.startsWith('/')) return <Link to={href} className="announcement-link">{inner}</Link>;
+  return <a href={href} className="announcement-link" target="_blank" rel="noreferrer">{inner}</a>;
 }
 
 export default function Announcements() {
   const { lang } = useLanguage();
-  const [remoteItems, setRemoteItems] = useState(null);
+  const data = useSiteData();
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [touchStart, setTouchStart] = useState(null);
 
-  useEffect(() => {
-    let mounted = true;
-    Promise.all([getPublicEvents(), getPublicAnnouncements()])
-      .then(([eventData, announcementData]) => {
-        const items = [...(eventData?.items ?? []), ...(announcementData?.items ?? [])];
-        if (mounted && (eventData?.configured || announcementData?.configured)) setRemoteItems(items);
-      })
-      .catch(() => undefined);
-    return () => { mounted = false; };
-  }, []);
-
-  const items = useMemo(
-    () => (remoteItems?.length ? remoteItems : fallbackEvents).map((event) => localizeEvent(event, lang)),
-    [lang, remoteItems]
-  );
+  // An empty list means the clinic has no news to show: the section is hidden.
+  const items = useMemo(() => (data.events || []).map((event) => localizeEvent(event, lang)), [data.events, lang]);
 
   useEffect(() => {
     if (paused || items.length < 2) return undefined;
@@ -70,7 +67,7 @@ export default function Announcements() {
   }
 
   if (!items.length) return null;
-  const active = items[activeIndex];
+  const active = items[activeIndex] ?? items[0];
 
   return (
     <section
@@ -92,17 +89,14 @@ export default function Announcements() {
 
         <article className="announcement-card" key={active.id}>
           <div className="announcement-media">
-            <img src={active.image_url ?? active.image} alt={active.title} />
+            {active.image ? <img src={active.image} alt={active.title} /> : null}
             <span className="announcement-badge">{active.label}</span>
           </div>
           <div className="announcement-content">
-            <span className="announcement-kicker">{active.date}</span>
+            {active.date ? <span className="announcement-kicker">{active.date}</span> : null}
             <h3>{active.title}</h3>
             <p>{active.description}</p>
-            <Link to="/ressources/faq" className="announcement-link">
-              {lang === 'fr' ? 'En savoir plus' : 'Learn more'}
-              <span aria-hidden="true">→</span>
-            </Link>
+            <EventLink href={active.link} lang={lang} />
           </div>
         </article>
 

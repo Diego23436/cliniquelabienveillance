@@ -1,3 +1,9 @@
+# Only needed to run the site locally with "npx wrangler pages dev".
+# In production, the bindings are set in the Cloudflare dashboard
+# (Pages project > Settings > Bindings): DB (D1) and BUCKET (R2).
+# Keep the real wrangler.toml out of Git (it is in .gitignore): if Pages finds a
+# wrangler.toml in the repo, it uses it instead of the dashboard settings.
+
 name = "clinique-la-bienveillance-pages"
 compatibility_date = "2026-09-08"
 pages_build_output_dir = "dist"
@@ -11,7 +17,3 @@ migrations_dir = "migrations"
 [[r2_buckets]]
 binding = "BUCKET"
 bucket_name = "clinique-media"
-
-# For video uploads, set CF_ACCOUNT_ID and CF_STREAM_API_TOKEN as Pages
-# secrets. The Pages Function creates one-time upload URLs so the Stream token
-# never reaches the browser.

@@ -77,36 +77,41 @@ Le bouton de langue est dans la barre de navigation (pastille bleue, coin
 supérieur droit). Il bascule tout le site FR ⇄ EN instantanément et retient
 le choix du visiteur (localStorage).
 
-## Gestion du contenu et déploiement Cloudflare
+## Gestion du contenu (panneau /admin)
 
-La page d'accueil contient maintenant un carrousel d'actualités avec un mode
-de secours local. Les quatre photos `public/event1.jpg` à `public/event4.jpg`
-s'affichent immédiatement. Une fois D1 activé, le carrousel utilise les
-événements publiés par l'API.
+Le propriétaire modifie le site depuis `https://cliniquelabienveillance.com/admin`
+avec un e-mail et un mot de passe (plus de Cloudflare Access).
 
-Le dossier `functions/` contient les Pages Functions et `migrations/` contient
-le schéma D1. Le panneau `/admin` est volontairement inutilisable tant que
-Cloudflare Access, D1 et R2 ne sont pas configurés.
+Ce qu'il peut modifier : actualités (carrousel de l'accueil), équipe et services,
+galerie photo / vidéo, sites et numéros de téléphone, assurances, textes de
+l'accueil, horaires, slogan, numéro WhatsApp des rendez-vous, réseaux sociaux,
+comptes administrateurs. Chaque action est notée dans l'historique.
 
-### Ce qu'il reste à faire dans Cloudflare, dans l'ordre
+### Comment ça marche
 
-1. Créer une base D1 : `npx wrangler d1 create clinique-content`.
-2. Copier `wrangler.toml.example` vers `wrangler.toml` et remplacer l'identifiant D1.
-3. Appliquer les migrations `0001_content.sql` a `0007_seed_existing_team.sql` dans D1, dans cet ordre. Avec Wrangler : `npx wrangler d1 migrations apply clinique-content --remote`.
-4. Créer le bucket R2 : `npx wrangler r2 bucket create clinique-media`.
-5. Dans le projet Pages, ouvrir Settings > Functions > Bindings et ajouter les bindings `DB` (D1) et `BUCKET` (R2), puis redéployer.
-6. Dans Pages > Settings > Environment variables, ajouter `ADMIN_API_ENABLED=true`.
-7. Activer Cloudflare Access avec One-time PIN et créer une application Self-hosted pour le chemin `/admin*` ainsi qu'une seconde règle pour `/api/admin*`. Autoriser uniquement l'adresse email du gérant.
-8. Ajouter les variables `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUDIENCE` et, recommandé, `CF_ACCESS_ALLOWED_EMAIL` dans l'environnement Pages.
-9. Si les vidéos sont nécessaires, activer Cloudflare Stream, créer un API token limité à Stream Write, puis ajouter `CF_ACCOUNT_ID` et `CF_STREAM_API_TOKEN` comme secrets Pages. Le téléchargement utilise une URL temporaire Stream, jamais un token dans React.
-10. Déployer via Git ou `npx wrangler pages deploy dist --project-name <nom-du-projet>` après un `npm run build`.
+- `functions/api/site.js` : une seule requête publique qui renvoie tout le contenu.
+  Le site la lit au chargement (`src/lib/siteData.jsx`). Si l'API ne répond pas
+  (par exemple `npm run dev` sans Cloudflare), le site affiche le contenu de
+  secours de `src/content/siteFallback.js`.
+- `functions/api/admin/*` : API protégée par session (cookie HttpOnly).
+  `_middleware.js` vérifie la session ; `content/[[path]].js` gère les listes ;
+  `upload.js` envoie les fichiers dans R2 ; `settings.js`, `users/`, `activity.js`.
+- `functions/_lib/` : code partagé (mots de passe PBKDF2, validation, nettoyage R2).
+- `src/admin/` : l'interface du panneau, chargée seulement sur `/admin`.
+- Base D1 `clinique-content` (binding `DB`), fichiers R2 `clinique-media`
+  (binding `BUCKET`), servis par `/media/*`.
 
-Les routes publiques sont `GET /api/events` et les routes de gestion sont
-`/api/admin/events`, `/api/admin/announcements`, `/api/admin/team`,
-`/api/admin/gallery` et `/api/admin/contacts`. Les images R2 sont servies par
-`/media/*`.
+### Créer ou réinitialiser un compte administrateur
 
-Le plan gratuit doit être confirmé dans le tableau de bord Cloudflare avant
-d'activation, notamment pour les limites D1, R2, Stream et les utilisateurs
-Access. Ne publiez pas l'API admin avec `ADMIN_API_ENABLED=true` avant d'avoir
-créé les règles Access correspondantes.
+```bash
+node scripts/create-admin.mjs && \
+npx wrangler d1 execute clinique-content --remote --file=create-admin.sql && \
+rm create-admin.sql
+```
+
+### Mise à jour de la base
+
+Les migrations `0001` à `0007` sont déjà en production. La migration
+`0008_admin_v2.sql` s'applique une seule fois avec
+`npx wrangler d1 execute clinique-content --remote --file=migrations/0008_admin_v2.sql`
+(faire d'abord une sauvegarde avec `npx wrangler d1 export`).

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import PageShell from '../../../components/PageShell/PageShell';
 import { useLanguage } from '../../../i18n/LanguageContext';
 import { content, categories, faqs, quickCards } from './faq.content';
+import { getDirectContact, useSiteData } from '../../../lib/siteData';
 import './FAQ.css';
 
 const HERO_IMAGE = '/service-banner.png';
@@ -97,6 +98,7 @@ function normalize(value) {
 export default function FAQ() {
   const { lang } = useLanguage();
   const c = content[lang];
+  const direct = getDirectContact(useSiteData(), lang);
   const [activeCategory, setActiveCategory] = useState('all');
   const [query, setQuery] = useState('');
   const [openQuestion, setOpenQuestion] = useState(faqs[0]?.id ?? null);
@@ -273,7 +275,15 @@ export default function FAQ() {
         </div>
 
         <div className="faq-quick-grid">
-          {quickCards.map((card, index) => (
+          {quickCards.map((baseCard, index) => {
+            // The call and WhatsApp cards use the direct line set in the admin.
+            const card = { ...baseCard };
+            if (direct && card.id === 'call') {
+              card.href = `tel:${direct.tel}`;
+              card[lang] = { ...card[lang], action: direct.display };
+            }
+            if (direct && card.id === 'question') card.href = `https://wa.me/${direct.wa}`;
+            return (
             <article className="faq-quick-card" key={card.id} style={{ animationDelay: `${index * 80}ms` }}>
               <span className="faq-quick-icon">
                 <Icon name={card.icon} />
@@ -286,7 +296,8 @@ export default function FAQ() {
                 <Link to="/contact/rendez-vous">{card[lang].action}</Link>
               )}
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 

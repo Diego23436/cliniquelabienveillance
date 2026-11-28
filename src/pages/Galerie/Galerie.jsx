@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../components/PageShell/PageShell';
 import { useLanguage } from '../../i18n/LanguageContext';
-import { content, filters, mediaItems, highlights } from './galerie.content';
-import { getPublicGallery } from '../../lib/api';
+import { content, filters, highlights } from './galerie.content';
+import { pick, useSiteData, youtubeEmbed } from '../../lib/siteData';
 import './Galerie.css';
 
 const HERO_IMAGE = '/team-hero.png';
@@ -101,6 +101,18 @@ function MediaVisual({ item, className, loading = 'lazy', preview = false, varia
     );
   }
 
+  if (item.type === 'video' && youtubeEmbed(item.src) && variant === 'lightbox') {
+    return (
+      <iframe
+        className={className}
+        src={`${youtubeEmbed(item.src)}?autoplay=1`}
+        title={item.title}
+        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+        allowFullScreen
+      />
+    );
+  }
+
   if (item.type === 'video' && item.video_id && variant === 'lightbox') {
     return (
       <iframe
@@ -121,37 +133,30 @@ export default function Galerie() {
   const c = content[lang];
   const [activeFilter, setActiveFilter] = useState('all');
   const [activeItemId, setActiveItemId] = useState(null);
-  const [remoteMedia, setRemoteMedia] = useState(null);
-
-  useEffect(() => {
-    let mounted = true;
-    getPublicGallery()
-      .then((data) => {
-        if (mounted && data?.configured && Array.isArray(data.items)) setRemoteMedia(data.items);
-      })
-      .catch(() => undefined);
-    return () => { mounted = false; };
-  }, []);
+  const data = useSiteData();
 
   const localizedMedia = useMemo(
-    () => {
-      const source = remoteMedia?.length
-        ? remoteMedia.map((item) => ({
-            ...item,
-            type: item.type === 'image' ? 'photo' : item.type,
-            category: item.category || 'clinic',
-            src: item.image_url || '',
-            poster: item.poster_url || '/home-banner.png',
-            size: 'standard',
-            typeLabel: lang === 'fr' ? (item.type === 'video' ? 'Vidéo' : 'Photo') : (item.type === 'video' ? 'Video' : 'Photo'),
-            title: item[`title_${lang}`] || item.title_fr || '',
-            alt: item[`title_${lang}`] || item.title_fr || '',
-            description: item[`description_${lang}`] || item.description_fr || '',
-          }))
-        : mediaItems;
-      return source.map((item) => ({ ...item, ...item[lang] }));
-    },
-    [lang, remoteMedia]
+    () =>
+      (data.gallery || []).map((item) => {
+        const isVideo = item.type === 'video';
+        const youtube = isVideo ? youtubeEmbed(item.video_url) : null;
+        const youtubeId = youtube ? youtube.split('/').pop() : null;
+        return {
+          id: item.id,
+          type: isVideo ? 'video' : 'photo',
+          category: item.category || 'clinic',
+          src: isVideo ? item.video_url || '' : item.image_url || '',
+          video_id: item.video_id || null,
+          poster: item.poster_url || (youtubeId ? `https://i.ytimg.com/vi/${youtubeId}/hqdefault.jpg` : '/home-banner.png'),
+          size: item.featured ? 'wide' : isVideo ? 'tall' : 'standard',
+          featured: Number(item.featured) === 1,
+          typeLabel: isVideo ? (lang === 'fr' ? 'Vidéo' : 'Video') : 'Photo',
+          title: pick(item, 'title', lang),
+          alt: pick(item, 'title', lang),
+          description: pick(item, 'description', lang),
+        };
+      }),
+    [data.gallery, lang]
   );
 
   const featuredItem = localizedMedia.find((item) => item.featured);
@@ -367,7 +372,7 @@ export default function Galerie() {
             </button>
             <div className="gal-lightbox-media">
               <MediaVisual item={activeItem} className="gal-lightbox-image" variant="lightbox" preview={false} />
-              {activeItem.type === 'video' && (isVideoFile(activeItem.src) || activeItem.video_id) && (
+              {activeItem.type === 'video' && isVideoFile(activeItem.src) && (
                 <span className="gal-lightbox-play">
                   <Icon name="play" />
                 </span>

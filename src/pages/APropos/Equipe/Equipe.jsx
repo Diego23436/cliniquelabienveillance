@@ -2,8 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PageShell from '../../../components/PageShell/PageShell';
 import { useLanguage } from '../../../i18n/LanguageContext';
-import { content, departments } from './equipe.content';
-import { getPublicTeam } from '../../../lib/api';
+import { content } from './equipe.content';
+import { pick, useSiteData } from '../../../lib/siteData';
 import './Equipe.css';
 
 const HERO_IMAGE = '/team-hero.png';
@@ -12,6 +12,7 @@ function MemberPhoto({ member }) {
   const [failed, setFailed] = useState(false);
   const initials = member.name
     .split(' ')
+    .filter(Boolean)
     .slice(0, 2)
     .map((part) => part[0])
     .join('')
@@ -19,7 +20,7 @@ function MemberPhoto({ member }) {
 
   return (
     <div className="member-photo-wrap">
-      {failed ? (
+      {failed || !member.photo ? (
         <div className="member-photo-placeholder" aria-hidden="true">
           <span>{initials}</span>
           <small>Photo</small>
@@ -43,30 +44,26 @@ export default function Equipe() {
   const c = content[lang];
   const [activeDept, setActiveDept] = useState('all');
   const [filterOpen, setFilterOpen] = useState(false);
-  const [remoteMembers, setRemoteMembers] = useState(null);
+  const data = useSiteData();
 
-  React.useEffect(() => {
-    let mounted = true;
-    getPublicTeam()
-      .then((data) => {
-        if (!mounted || !data?.configured || !Array.isArray(data.items)) return;
-        setRemoteMembers(data.items);
-      })
-      .catch(() => undefined);
-    return () => { mounted = false; };
-  }, []);
+  const departments = useMemo(
+    () => (data.departments || []).map((dept) => ({ id: dept.id, fr: dept.label_fr, en: dept.label_en })),
+    [data.departments]
+  );
 
-  const members = useMemo(() => {
-    if (!remoteMembers?.length) return c.members;
-    return remoteMembers.map((member) => ({
-      name: member.name,
-      dept: member.department || 'medecine',
-      photo: member.photo_url || '',
-      role: member[`role_${lang}`] || member.role_fr || '',
-      bio: member[`bio_${lang}`] || member.bio_fr || '',
-      whatsappLink: member.phone ? `https://wa.me/${String(member.phone).replace(/[^0-9]/g, '')}` : null,
-    }));
-  }, [c.members, lang, remoteMembers]);
+  const members = useMemo(
+    () =>
+      (data.team || []).map((member) => ({
+        id: member.id,
+        name: member.name,
+        dept: member.department,
+        photo: member.photo_url || '',
+        role: pick(member, 'role', lang),
+        bio: pick(member, 'bio', lang),
+        whatsappLink: member.phone ? `https://wa.me/${String(member.phone).replace(/[^0-9]/g, '')}` : null,
+      })),
+    [data.team, lang]
+  );
 
   const filteredMembers = useMemo(() => {
     if (activeDept === 'all') return members;
@@ -143,7 +140,7 @@ export default function Equipe() {
           {filteredMembers.map((m, i) => (
             <div
               className="member-card"
-              key={m.name}
+              key={m.id}
               style={{ animationDelay: `${(i % 9) * 65}ms` }}
             >
               <MemberPhoto member={m} />

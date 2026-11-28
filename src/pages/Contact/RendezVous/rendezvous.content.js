@@ -1,7 +1,6 @@
-import { contactGroups, clinicLocations, directContact } from '../../../content/clinicContacts';
-
-const MAIN_LOCATION_QUERY = 'Ancienne%20gare%20routi%C3%A8re%2C%20Dakar%2C%20Douala';
-const SECOND_LOCATION_QUERY = 'Yassa%2C%20centre%20de%20sante%20la%20bienveillance';
+// Contact blocks, the two locations and the appointment number now come from the admin
+// (src/lib/siteData.jsx). directContact is only the fallback when the admin value is empty.
+import { directContact } from '../../../content/clinicContacts';
 
 export const services = [
   { id: 'consultation', fr: 'Consultation générale', en: 'General consultation' },
@@ -51,68 +50,6 @@ export const steps = [
       title: 'On-site welcome',
       body: 'When you arrive, the team guides you to the right service without unnecessary delay.',
     },
-  },
-];
-
-export const contactMethods = [
-  {
-    id: 'main-site',
-    icon: 'phone',
-    href: contactGroups.fr[0].href,
-    phones: contactGroups.fr[0].phones,
-    fr: {
-      title: 'Site principal',
-      body: contactGroups.fr[0].subtitle,
-    },
-    en: {
-      title: 'Main site',
-      body: contactGroups.en[0].subtitle,
-    },
-  },
-  {
-    id: 'second-site',
-    icon: 'pin',
-    href: contactGroups.fr[1].href,
-    phones: contactGroups.fr[1].phones,
-    fr: {
-      title: 'Centre de sante La Bienveillance',
-      body: contactGroups.fr[1].subtitle,
-    },
-    en: {
-      title: 'La Bienveillance Health Center',
-      body: contactGroups.en[1].subtitle,
-    },
-  },
-  {
-    id: 'direct-contact',
-    icon: 'clock',
-    href: `tel:${directContact.tel}`,
-    phones: [directContact],
-    fr: {
-      title: directContact.label.fr,
-      body: 'WhatsApp et appels rapides pour les demandes urgentes.',
-    },
-    en: {
-      title: directContact.label.en,
-      body: 'WhatsApp and quick calls for urgent requests.',
-    },
-  },
-];
-
-export const locations = [
-  {
-    id: 'main-location',
-    mapEmbedUrl: `https://www.google.com/maps?q=${MAIN_LOCATION_QUERY}&output=embed`,
-    mapUrl: `https://www.google.com/maps/search/?api=1&query=${MAIN_LOCATION_QUERY}`,
-    fr: clinicLocations.fr[0],
-    en: clinicLocations.en[0],
-  },
-  {
-    id: 'second-location',
-    mapEmbedUrl: `https://www.google.com/maps?q=${SECOND_LOCATION_QUERY}&output=embed`,
-    mapUrl: `https://www.google.com/maps/search/?api=1&query=${SECOND_LOCATION_QUERY}`,
-    fr: clinicLocations.fr[1],
-    en: clinicLocations.en[1],
   },
 ];
 

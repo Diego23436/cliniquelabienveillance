@@ -102,7 +102,7 @@ export const mediaItems = [
     id: 'clinic-care-photo',
     type: 'photo',
     category: 'clinic',
-    src: '/img2.png',
+    src: '/img2.jpg',
     size: 'standard',
     fr: {
       typeLabel: 'Photo',
@@ -123,7 +123,7 @@ export const mediaItems = [
     id: 'clinic-detail-photo',
     type: 'photo',
     category: 'clinic',
-    src: '/img3.png',
+    src: '/img3.jpg',
     size: 'wide',
     fr: {
       typeLabel: 'Photo',
@@ -294,7 +294,7 @@ export const mediaItems = [
     type: 'video',
     category: 'clinic',
     src: 'https://res.cloudinary.com/t6wd9qum/video/upload/v1784259978/Clinique_la_Bienveillance_Final-4_qakbgk.mov',
-    poster: '/img3.png',
+    poster: '/img3.jpg',
     size: 'wide',
     fr: {
       typeLabel: 'Video',

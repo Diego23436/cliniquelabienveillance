@@ -183,6 +183,13 @@ export default function SeoManager() {
   }, [lang, pathname]);
 
   useEffect(() => {
+    // The admin must never appear in Google.
+    if (pathname.startsWith('/admin')) {
+      document.title = `Administration | ${SITE_NAME}`;
+      upsertMeta('meta[name="robots"]', { name: 'robots', content: 'noindex, nofollow' });
+      return;
+    }
+    upsertMeta('meta[name="robots"]', { name: 'robots', content: 'index, follow' });
     document.title = meta.title;
     upsertMeta('meta[name="description"]', { name: 'description', content: meta.description });
     upsertMeta('meta[property="og:title"]', { property: 'og:title', content: meta.title });
