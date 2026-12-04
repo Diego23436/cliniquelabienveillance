@@ -103,6 +103,14 @@ export default function Footer() {
 
       <div className="footer-bottom container">
         <span>© {year} Clinique La Bienveillance. {t('footer.rights')}</span>
+        <a
+          className="footer-credit"
+          href="https://nkforlan.tech"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t('footer.credit')}
+        </a>
       </div>
     </footer>
   );
